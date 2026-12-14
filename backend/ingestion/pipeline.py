@@ -10,7 +10,7 @@ from config import get_settings
 from database import crud
 from embeddings.embedder import embed_texts
 from ingestion.chunker import chunk_text
-from ingestion.document_loader import load_pdf
+from ingestion.document_loader import NoExtractableTextError, load_pdf
 from vectorstore.chroma_store import add_chunks, get_or_create_collection
 
 settings = get_settings()
@@ -35,7 +35,9 @@ def run_ingestion_pipeline(
     try:
         pages = load_pdf(file_path)
         if not pages:
-            raise ValueError("No extractable text found in PDF")
+            raise NoExtractableTextError(
+                "No extractable text found in PDF. It may be scanned or blank; OCR is not supported yet."
+            )
 
         chunks = chunk_text(
             pages,
