@@ -11,6 +11,7 @@ os.environ.setdefault("CHROMA_DIR", "/tmp/test_chroma_rag")
 
 
 from main import app
+import main
 
 client = TestClient(app)
 
@@ -53,3 +54,38 @@ def test_get_collections():
     r = client.get("/collections")
     assert r.status_code == 200
     assert isinstance(r.json(), list)
+
+
+def test_ingest_rejects_unknown_strategy_before_processing(monkeypatch, tmp_path):
+    monkeypatch.setitem(app.dependency_overrides, main.get_db, lambda: None)
+    monkeypatch.setattr(main.settings, "upload_dir", str(tmp_path))
+    monkeypatch.setattr(main, "get_rag_stats", lambda db: {})
+    calls = []
+    monkeypatch.setattr(main, "run_ingestion_pipeline", lambda *a, **kw: calls.append(kw))
+
+    supported = client.get("/health").json()["features"]["chunking_strategies"]
+    assert supported == ["fixed", "sentence", "paragraph"]
+    response = client.post(
+        "/ingest?chunking_strategy=bogus",
+        files={"file": ("test.pdf", b"pdf", "application/pdf")},
+    )
+
+    assert response.status_code == 400
+    assert all(strategy in response.json()["detail"] for strategy in supported)
+    assert calls == []
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("strategy", ["fixed", "sentence", "paragraph"])
+def test_ingest_passes_supported_strategy_to_pipeline(monkeypatch, tmp_path, strategy):
+    monkeypatch.setitem(app.dependency_overrides, main.get_db, lambda: None)
+    monkeypatch.setattr(main.settings, "upload_dir", str(tmp_path))
+    monkeypatch.setattr(
+        main, "run_ingestion_pipeline", lambda *args, **kwargs: {"strategy": kwargs["chunking_strategy"]}
+    )
+    response = client.post(
+        f"/ingest?chunking_strategy={strategy}",
+        files={"file": ("test.pdf", b"pdf", "application/pdf")},
+    )
+    assert response.status_code == 200
+    assert response.json() == {"strategy": strategy}

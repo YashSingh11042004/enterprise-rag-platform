@@ -1,6 +1,8 @@
 """Advanced text chunking with multiple strategies."""
 from typing import Any
 
+CHUNKING_STRATEGIES = ("fixed", "sentence", "paragraph")
+
 
 def chunk_fixed(
     pages: list[dict[str, Any]],
@@ -96,6 +98,11 @@ def chunk_text(
     min_words: int = 20,
     strategy: str = "fixed",
 ) -> list[dict[str, Any]]:
+    """Chunk pages using a supported strategy; reject unrecognized names."""
+    if strategy not in CHUNKING_STRATEGIES:
+        raise ValueError(
+            f"Unknown chunking strategy {strategy!r}; choose from: {', '.join(CHUNKING_STRATEGIES)}"
+        )
     if strategy == "sentence":
         return chunk_sentence(pages, min_words=min_words)
     if strategy == "paragraph":

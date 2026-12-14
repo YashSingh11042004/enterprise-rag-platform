@@ -2,9 +2,11 @@
 import os
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "backend"))
 
-from ingestion.chunker import chunk_fixed, chunk_sentence
+from ingestion.chunker import chunk_fixed, chunk_sentence, chunk_text
 
 PAGE = {"page": 1, "source": "doc.pdf"}
 
@@ -35,3 +37,8 @@ def test_sentence_chunking_returns_chunks():
     chunks = chunk_sentence([{**PAGE, "text": text}], sentences_per_chunk=4,
                             overlap_sentences=1, min_words=5)
     assert len(chunks) >= 3
+
+
+def test_unknown_strategy_is_rejected():
+    with pytest.raises(ValueError, match="bogus"):
+        chunk_text(pages(100), strategy="bogus", min_words=1)
