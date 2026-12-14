@@ -9,6 +9,10 @@ def chunk_fixed(
     min_words: int = 20,
 ) -> list[dict[str, Any]]:
     """Fixed-size word-count chunking with overlap."""
+    if chunk_size <= 0:
+        raise ValueError("chunk_size must be positive")
+    if not 0 <= overlap < chunk_size:
+        raise ValueError("overlap must be non-negative and smaller than chunk_size")
     chunks = []
     for page_data in pages:
         words = page_data["text"].split()
@@ -38,6 +42,10 @@ def chunk_sentence(
 ) -> list[dict[str, Any]]:
     """Sentence-boundary-aware chunking."""
     import re
+    if sentences_per_chunk <= 0:
+        raise ValueError("sentences_per_chunk must be positive")
+    if not 0 <= overlap_sentences < sentences_per_chunk:
+        raise ValueError("overlap_sentences must be non-negative and smaller than sentences_per_chunk")
     chunks = []
     for page_data in pages:
         sentences = re.split(r"(?<=[.!?])\s+", page_data["text"].strip())
@@ -67,6 +75,8 @@ def chunk_paragraph(
     max_words: int = 600,
 ) -> list[dict[str, Any]]:
     """Paragraph-based chunking, splits oversized paragraphs."""
+    if max_words <= 0:
+        raise ValueError("max_words must be positive")
     chunks = []
     for page_data in pages:
         paragraphs = [p.strip() for p in page_data["text"].split("\n\n") if p.strip()]
@@ -85,7 +95,10 @@ def chunk_paragraph(
             else:
                 # Split oversized paragraph with fixed chunking
                 sub_pages = [{"text": para, "page": page_data["page"], "source": page_data["source"]}]
-                chunks.extend(chunk_fixed(sub_pages, chunk_size=max_words, overlap=50, min_words=min_words))
+                chunks.extend(chunk_fixed(
+                    sub_pages, chunk_size=max_words, overlap=min(50, max_words - 1),
+                    min_words=min_words,
+                ))
     return chunks
 
 
