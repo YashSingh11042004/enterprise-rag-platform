@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 
 class IngestResponse(BaseModel):
@@ -13,6 +13,7 @@ class QueryRequest(BaseModel):
     question: str
     top_k: int = 5
     collection: str = "default"
+    template: Literal["default", "analyst", "legal", "technical"] = "default"
 
 
 class SourceChunk(BaseModel):
