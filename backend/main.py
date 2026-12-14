@@ -187,7 +187,7 @@ def query_rag(req: QueryRequest, db: Session = Depends(get_db)):
 
     result = run_rag(
         req.question, chunks,
-        template=getattr(req, "template", "default"),
+        template=req.template,
         rerank=True,
     )
 
