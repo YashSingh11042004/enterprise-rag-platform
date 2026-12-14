@@ -37,6 +37,9 @@ def run_ingestion_pipeline(
         if not pages:
             raise ValueError("No extractable text found in PDF")
 
+        for page in pages:
+            page["source"] = original_filename
+
         chunks = chunk_text(
             pages,
             chunk_size=settings.chunk_size,
