@@ -14,7 +14,6 @@ fn make_chunk(index: usize, text: &str) -> Chunk {
 }
 
 #[test]
-#[ignore = "blocked by #35: rank_chunks misattributes BM25 scores"]
 fn keyword_weight_ranks_the_matching_chunk_first() {
     let chunks = vec![make_chunk(0, "weather today"), make_chunk(1, "invoice total")];
     let ranked = rank_chunks("invoice", &chunks, &[0.9, 0.1], 1.0, 0.0, 2);
