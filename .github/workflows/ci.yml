@@ -28,3 +28,19 @@ jobs:
           cache-dependency-path: backend/requirements.txt
       - run: pip install -r backend/requirements.txt
       - run: pytest -q tests/test_api.py tests/test_settings.py
+  hybrid-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build and test chunk_engine
+        working-directory: rust/chunk_engine
+        run: |
+          cargo build --release
+          cargo test
+      - run: pip install pytest==8.2.0
+      - run: pytest -q tests/test_hybrid.py
+        env:
+          CHUNK_ENGINE_BIN: ${{ github.workspace }}/rust/chunk_engine/target/release/chunk_engine

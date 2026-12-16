@@ -1,4 +1,6 @@
 from functools import lru_cache
+from typing import Literal
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -26,6 +28,9 @@ class Settings(BaseSettings):
 
     # Retrieval
     top_k_results: int = 5
+    retrieval_mode: Literal["vector", "hybrid"] = "vector"
+    hybrid_bm25_weight: float = 0.4
+    chunk_engine_bin: str = ""
 
     # Storage
     upload_dir: str = "uploads"
