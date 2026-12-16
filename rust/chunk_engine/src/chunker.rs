@@ -19,6 +19,9 @@ pub enum ChunkStrategy {
     Semantic { target_size: usize },
 }
 
+/// Maximum word overlap between pieces of an oversized paragraph.
+const OVERSIZED_OVERLAP: usize = 50;
+
 pub fn chunk_text(text: &str, strategy: &ChunkStrategy, min_words: usize) -> Vec<Chunk> {
     match strategy {
         ChunkStrategy::Fixed { size, overlap } => fixed_chunks(text, *size, *overlap, min_words),
@@ -29,6 +32,11 @@ pub fn chunk_text(text: &str, strategy: &ChunkStrategy, min_words: usize) -> Vec
 }
 
 fn fixed_chunks(text: &str, size: usize, overlap: usize, min_words: usize) -> Vec<Chunk> {
+    // The window advances by size - overlap; it must be positive or the loop never ends.
+    assert!(
+        size >= 1 && overlap < size,
+        "overlap must be smaller than size (got overlap={overlap}, size={size})"
+    );
     let words: Vec<&str> = text.split_whitespace().collect();
     let mut chunks = Vec::new();
     let mut start = 0usize;
@@ -57,6 +65,11 @@ fn fixed_chunks(text: &str, size: usize, overlap: usize, min_words: usize) -> Ve
 }
 
 fn sentence_chunks(text: &str, per_chunk: usize, overlap: usize, min_words: usize) -> Vec<Chunk> {
+    // The window advances by per_chunk - overlap; it must be positive or the loop never ends.
+    assert!(
+        per_chunk >= 1 && overlap < per_chunk,
+        "overlap must be smaller than per_chunk (got overlap={overlap}, per_chunk={per_chunk})"
+    );
     let sentences: Vec<String> = split_sentences(text);
     let mut chunks = Vec::new();
     let mut start = 0usize;
@@ -85,6 +98,9 @@ fn sentence_chunks(text: &str, per_chunk: usize, overlap: usize, min_words: usiz
 }
 
 fn paragraph_chunks(text: &str, max_words: usize, min_words: usize) -> Vec<Chunk> {
+    assert!(max_words >= 1, "max_words must be at least 1, got {max_words}");
+    // The overlap must stay below max_words, or fixed_chunks never advances.
+    let overlap = OVERSIZED_OVERLAP.min(max_words / 2);
     let mut chunks = Vec::new();
     let mut idx = 0usize;
 
@@ -107,7 +123,7 @@ fn paragraph_chunks(text: &str, max_words: usize, min_words: usize) -> Vec<Chunk
             idx += 1;
         } else {
             // Split oversized paragraph with fixed chunking
-            let sub = fixed_chunks(trimmed, max_words, 50, min_words);
+            let sub = fixed_chunks(trimmed, max_words, overlap, min_words);
             for mut c in sub {
                 c.index = idx;
                 c.strategy = "paragraph_split".to_string();

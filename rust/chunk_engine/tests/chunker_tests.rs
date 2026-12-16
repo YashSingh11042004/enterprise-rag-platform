@@ -65,3 +65,26 @@ fn empty_input_produces_no_chunks() {
     assert!(chunk_text("", &ChunkStrategy::Sentence { per_chunk: 2, overlap: 1 }, 1).is_empty());
     assert!(chunk_text("", &ChunkStrategy::Paragraph { max_words: 10 }, 1).is_empty());
 }
+
+#[test]
+#[should_panic(expected = "overlap must be smaller than size")]
+fn fixed_rejects_overlap_not_smaller_than_size() {
+    // Used to hang forever: the step was zero.
+    chunk_text(&words(200), &ChunkStrategy::Fixed { size: 50, overlap: 50 }, 1);
+}
+
+#[test]
+#[should_panic(expected = "overlap must be smaller than per_chunk")]
+fn sentence_rejects_overlap_not_smaller_than_window() {
+    let text = "One two three. Four five six. Seven eight nine. Ten eleven twelve.";
+    chunk_text(text, &ChunkStrategy::Sentence { per_chunk: 3, overlap: 3 }, 1);
+}
+
+#[test]
+fn paragraph_oversized_with_small_max_words_terminates() {
+    // Used to hang forever: the fixed split used a hardcoded overlap of 50.
+    let chunks = chunk_text(&words(60), &ChunkStrategy::Paragraph { max_words: 40 }, 1);
+    assert!(!chunks.is_empty());
+    assert!(chunks.iter().all(|c| c.word_count <= 40));
+    assert!(chunks.iter().all(|c| c.strategy == "paragraph_split"));
+}
