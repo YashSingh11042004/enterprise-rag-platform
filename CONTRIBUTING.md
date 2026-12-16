@@ -43,6 +43,20 @@ Copy `.env.example` to `.env` (from `backend/`: `cp ../.env.example ../.env`) an
 | `CHUNK_SIZE` / `CHUNK_OVERLAP` | `500` / `50` | Chunking window and overlap, in words. |
 | `TOP_K_RESULTS` | `5` | Number of passages returned by a query when the request does not set `top_k`. |
 | `DEFAULT_COLLECTION` | `default` | Collection searched when a query does not name one. |
+| `RETRIEVAL_MODE` | `vector` | `vector` uses vector similarity only. `hybrid` also scores each chunk with BM25 and combines the two. |
+| `HYBRID_BM25_WEIGHT` | `0.4` | Weight of the BM25 score in hybrid mode. The vector similarity gets the rest. |
+| `CHUNK_ENGINE_BIN` | empty | Path to the Rust `chunk_engine` binary. Empty means `rust/chunk_engine/target/release/chunk_engine`. Needed only in hybrid mode. |
+
+### Hybrid retrieval
+
+Hybrid mode runs the Rust `chunk_engine` binary to score each chunk with BM25. Build it once:
+
+```bash
+cd rust/chunk_engine
+cargo build --release
+```
+
+Then set `RETRIEVAL_MODE=hybrid`. If the binary is missing, queries fail with an error that says how to build it. The app does not silently fall back to vector-only retrieval. Hybrid mode currently scores every chunk in the collection, so it suits small and medium collections.
 
 ## Running the tests
 

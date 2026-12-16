@@ -33,6 +33,7 @@ from ingestion.document_loader import load_pdf
 from ingestion.pipeline import run_ingestion_pipeline
 from middleware.logging_middleware import LoggingMiddleware
 from models.schemas import QueryRequest
+from rag.hybrid import hybrid_retrieve
 from rag.retriever import run_rag
 from vectorstore.chroma_store import (
     add_chunks,
@@ -175,7 +176,18 @@ def query_rag(req: QueryRequest, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail="Question cannot be empty")
 
     query_emb = embed_query(req.question)
-    chunks = query_collection(query_emb, top_k=req.top_k, collection_name=req.collection)
+    settings = get_settings()
+    if settings.retrieval_mode == "hybrid":
+        chunks = hybrid_retrieve(
+            req.question,
+            query_emb,
+            top_k=req.top_k,
+            collection_name=req.collection,
+            binary=settings.chunk_engine_bin or None,
+            bm25_weight=settings.hybrid_bm25_weight,
+        )
+    else:
+        chunks = query_collection(query_emb, top_k=req.top_k, collection_name=req.collection)
 
     if not chunks:
         return {
