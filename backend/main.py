@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from fastapi import Depends
 
 from config import get_settings
+from ingestion import document_loader
 from database.crud import (
     complete_document_ingest,
     delete_document,
@@ -128,6 +129,8 @@ async def ingest_document(
             collection_name=collection,
             chunking_strategy=chunking_strategy,
         )
+    except document_loader.NoExtractableTextError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
     finally:

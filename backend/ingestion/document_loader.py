@@ -3,6 +3,10 @@ from pathlib import Path
 from typing import Any
 
 
+class NoExtractableTextError(ValueError):
+    """The PDF has no text layer that the ingestion pipeline can read."""
+
+
 def load_pdf(file_path: str) -> list[dict[str, Any]]:
     """Return list of {text, page, source} dicts."""
     path = Path(file_path)
