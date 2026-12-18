@@ -81,7 +81,10 @@ def chunk_paragraph(
     min_words: int = 20,
     max_words: int = 600,
 ) -> list[dict[str, Any]]:
-    """Paragraph-based chunking, splits oversized paragraphs."""
+    """Keep nonempty paragraphs intact and split oversized ones into overlapping chunks.
+
+    The minimum word count applies to chunks from oversized paragraphs only.
+    """
     if max_words < 1:
         raise ValueError(f"max_words must be at least 1, got {max_words}")
     # The overlap must stay below max_words, or chunk_fixed never advances.
@@ -91,8 +94,6 @@ def chunk_paragraph(
         paragraphs = [p.strip() for p in page_data["text"].split("\n\n") if p.strip()]
         for para in paragraphs:
             words = para.split()
-            if len(words) < min_words:
-                continue
             if len(words) <= max_words:
                 chunks.append({
                     "text": para,

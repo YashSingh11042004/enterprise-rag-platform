@@ -64,9 +64,12 @@ def test_paragraph_keeps_single_newlines_inside_one_paragraph():
     assert [c["text"] for c in chunks] == [text]
 
 
-def test_paragraph_drops_short_paragraphs_and_keeps_exact_minimum():
-    chunks = chunk_paragraph(para_pages("too short", "one two three four five"), min_words=5)
-    assert [c["text"] for c in chunks] == ["one two three four five"]
+def test_paragraph_preserves_short_paragraphs_and_keeps_exact_minimum():
+    paragraphs = ("Short opening.", "one two three four five", "Short ending.")
+    chunks = chunk_paragraph(para_pages(*paragraphs), min_words=5)
+    assert [c["text"] for c in chunks] == list(paragraphs)
+    assert [c["word_count"] for c in chunks] == [2, 5, 2]
+    assert all(c["page"] == 1 and c["source"] == "doc.pdf" for c in chunks)
 
 
 def test_paragraph_at_max_words_is_kept_whole():
