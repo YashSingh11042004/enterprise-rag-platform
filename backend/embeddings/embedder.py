@@ -1,12 +1,13 @@
-import os
 from functools import lru_cache
+
 from sentence_transformers import SentenceTransformer
+
+from config import get_settings
 
 
 @lru_cache(maxsize=1)
 def get_model() -> SentenceTransformer:
-    model_name = os.environ.get("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
-    return SentenceTransformer(model_name)
+    return SentenceTransformer(get_settings().embedding_model)
 
 
 def embed_texts(texts: list[str]) -> list[list[float]]:

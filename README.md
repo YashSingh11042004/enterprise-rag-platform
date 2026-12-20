@@ -10,13 +10,13 @@
 A Retrieval-Augmented Generation (RAG) system for asking questions over your own PDFs and getting **answers with citations** back to the source pages.
 
 ## Features
-- **PDF ingestion** — upload, extract and chunk documents automatically
-- **Local embeddings** — `sentence-transformers` (`all-MiniLM-L6-v2`), no API key needed
-- **ChromaDB vector store** — persistent, multi-collection
-- **Reranking** — retrieved chunks are reranked before answer generation
-- **Cited answers** — every answer is grounded in retrieved chunks and shows its sources
-- **Claude optional** — falls back to retrieval-only answers when no API key is set
-- **Web UI** — drag-and-drop ingestion, live querying, source highlighting
+- **PDF ingestion** â€” upload, extract and chunk documents automatically
+- **Local embeddings** â€” `sentence-transformers` (`all-MiniLM-L6-v2`), no API key needed
+- **ChromaDB vector store** â€” persistent, multi-collection
+- **Reranking** â€” retrieved chunks are reranked before answer generation
+- **Cited answers** â€” every answer is grounded in retrieved chunks and shows its sources
+- **Claude optional** â€” falls back to retrieval-only answers when no API key is set
+- **Web UI** â€” drag-and-drop ingestion, live querying, source highlighting
 
 ## Architecture
 ```mermaid
@@ -64,9 +64,19 @@ pytest -q tests/test_chunker.py
 CI runs the chunker unit tests on every push and pull request.
 
 ## Roadmap
-- [ ] Retrieval evaluation harness (hit-rate / MRR on a labelled question set)
+- [x] Retrieval evaluation harness (hit-rate / MRR on a labelled question set)
 - [ ] Hybrid search wired end to end through the Rust BM25 engine
 - [ ] OCR for scanned PDFs
+
+## Contributing
+
+Contributions are welcome. Start with the [contributing guide](CONTRIBUTING.md), which covers local setup, running the tests and the pull request process.
+
+- Browse [`good first issue`](https://github.com/YashSingh11042004/enterprise-rag-platform/labels/good%20first%20issue) for small, well-scoped tasks.
+- Browse [`help wanted`](https://github.com/YashSingh11042004/enterprise-rag-platform/labels/help%20wanted) for larger items, such as the roadmap above.
+- Ask questions or share ideas in [Discussions](https://github.com/YashSingh11042004/enterprise-rag-platform/discussions).
+
+Please follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 [MIT](LICENSE)

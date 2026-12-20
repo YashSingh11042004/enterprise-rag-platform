@@ -1,0 +1,16 @@
+Halvern Cooling Unit Service Manual
+
+Purpose and scope.
+This manual describes routine service for the Halvern HC-40 and HC-60 cooling units. It is written for licensed technicians working in cold rooms that store dairy and fresh produce. Read the whole section before opening a sealed circuit.
+
+Refrigerant handling.
+The HC-40 uses R-452A refrigerant, and the HC-60 uses R-448A. Never mix the two. Recover refrigerant into a labelled cylinder before any brazing work. A unit that has lost more than fifteen percent of its charge must be tested for leaks before it is recharged.
+
+Filter replacement.
+Replace the intake filter every six months, or sooner when the pressure drop across it exceeds forty pascals. Use only Halvern part number HF-220. Record the replacement date in the maintenance log attached to the unit door.
+
+Defrost cycle.
+The defrost cycle runs every four hours by default. During defrost the evaporator fans stop for up to twelve minutes. If the cold room temperature rises above four degrees Celsius during a defrost, check the defrost heater and its thermostat before adjusting any other setting.
+
+Alarm codes.
+Code E3 means the condenser fan has stalled. Code E7 means the discharge temperature is above the safe limit. Code E9 means the door sensor has lost signal. Clear a code only after the cause has been fixed, because repeated resets hide faults.

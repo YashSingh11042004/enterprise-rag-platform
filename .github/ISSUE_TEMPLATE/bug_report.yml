@@ -1,0 +1,68 @@
+name: Bug report
+description: Report something that does not work as documented
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please search existing issues first. For general questions, use [Discussions](https://github.com/YashSingh11042004/enterprise-rag-platform/discussions).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, and what went wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest set of steps that shows the problem. Include the request or command if relevant.
+      placeholder: |
+        1. Start the backend with `uvicorn main:app --reload`
+        2. POST a PDF to /ingest
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Ingestion / chunking
+        - Embeddings / vector store
+        - Retrieval / reranking
+        - RAG answer generation
+        - API
+        - Web UI
+        - TypeScript client
+        - Rust chunk engine
+        - Go gateway
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit or version
+      description: Output of `git rev-parse --short HEAD`, if you are running from a clone.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, and whether an ANTHROPIC_API_KEY was set.
+      placeholder: "Windows 11, Python 3.11, no API key"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or error output
+      description: Paste the traceback or response body. Remove any API keys first.
+      render: shell

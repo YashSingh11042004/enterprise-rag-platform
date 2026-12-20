@@ -9,6 +9,9 @@ env/
 dist/
 build/
 
+# Node (TypeScript client)
+node_modules/
+
 # Environment
 .env
 *.env
@@ -16,6 +19,9 @@ build/
 # Vector DB data
 chroma_db/
 data/
+
+# Uploaded documents (created by the app at runtime)
+uploads/
 
 # IDE
 .vscode/

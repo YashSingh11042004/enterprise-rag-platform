@@ -1,0 +1,13 @@
+[
+  {"question": "What refrigerant does the HC-40 use?", "expected": "R-452A refrigerant"},
+  {"question": "How often should the intake filter be replaced?", "expected": "every six months"},
+  {"question": "Which part number is the replacement filter?", "expected": "HF-220"},
+  {"question": "What does alarm code E7 mean?", "expected": "discharge temperature is above the safe limit"},
+  {"question": "How long do the evaporator fans stop during defrost?", "expected": "up to twelve minutes"},
+  {"question": "How long is the connection window at Osterwald Junction?", "expected": "eight minutes"},
+  {"question": "Which station has a hearing loop?", "expected": "hearing loop at the ticket office"},
+  {"question": "Do folding bicycles need to be booked in advance?", "expected": "Folding bicycles may travel in any carriage at any time"},
+  {"question": "How many items of one product can a person take at once?", "expected": "more than two items of any single product"},
+  {"question": "How soon do staff get a reply to a pantry complaint?", "expected": "within five working days"},
+  {"question": "Where are food donations logged?", "expected": "logged at the reception desk"}
+]
