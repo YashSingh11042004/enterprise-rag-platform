@@ -15,8 +15,8 @@ def rerank_by_keyword(
 
     ranked = []
     for chunk in chunks:
-        text_lower = chunk["text"].lower()
-        matches = sum(1 for w in query_words if w in text_lower)
+        chunk_words = set(re.findall(r"\b\w{3,}\b", chunk["text"].lower()))
+        matches = sum(1 for w in query_words if w in chunk_words)
         keyword_score = matches / max(len(query_words), 1)
         combined = chunk.get("score", 0.5) + keyword_score * keyword_boost
         ranked.append({**chunk, "score": round(min(combined, 1.0), 4), "keyword_matches": matches})

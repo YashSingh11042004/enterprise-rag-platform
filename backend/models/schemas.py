@@ -1,5 +1,7 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Any, Optional
+
+from config import get_settings
 
 
 class IngestResponse(BaseModel):
@@ -11,8 +13,8 @@ class IngestResponse(BaseModel):
 
 class QueryRequest(BaseModel):
     question: str
-    top_k: int = 5
-    collection: str = "default"
+    top_k: int = Field(default_factory=lambda: get_settings().top_k_results)
+    collection: str = Field(default_factory=lambda: get_settings().default_collection)
 
 
 class SourceChunk(BaseModel):

@@ -25,11 +25,16 @@ pub fn rank_chunks(
     let index = BM25Index::build(&docs);
     let bm25_scores = index.score_query(query);
 
-    // Normalize BM25 scores to [0, 1]
+    // Normalize BM25 scores to [0, 1].
+    // score_query returns results sorted by score, so store each value at its chunk_index,
+    // not at its position in the sorted list.
     let max_bm25 = bm25_scores.iter().map(|s| s.score).fold(0.0f64, f64::max);
-    let norm_bm25: Vec<f64> = bm25_scores.iter()
-        .map(|s| if max_bm25 > 0.0 { s.score / max_bm25 } else { 0.0 })
-        .collect();
+    let mut norm_bm25 = vec![0.0f64; chunks.len()];
+    for s in &bm25_scores {
+        if let Some(slot) = norm_bm25.get_mut(s.chunk_index) {
+            *slot = if max_bm25 > 0.0 { s.score / max_bm25 } else { 0.0 };
+        }
+    }
 
     let mut ranked: Vec<RankedChunk> = chunks.iter().enumerate().map(|(i, chunk)| {
         let bm25 = norm_bm25.get(i).copied().unwrap_or(0.0);

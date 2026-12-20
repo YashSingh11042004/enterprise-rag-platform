@@ -129,26 +129,26 @@ fn print_help() {
         "chunk_engine — Rust-powered RAG chunk processing engine\n\
          \n\
          COMMANDS:\n\
-         \  chunk   Split text into chunks\n\
-         \  bm25    Score chunk list against a query using BM25\n\
-         \  rank    Hybrid BM25 + semantic ranking\n\
+         \x20\x20chunk   Split text into chunks\n\
+         \x20\x20bm25    Score chunk list against a query using BM25\n\
+         \x20\x20rank    Hybrid BM25 + semantic ranking\n\
          \n\
          CHUNK OPTIONS:\n\
-         \  --strategy  fixed|sentence|paragraph|semantic  [default: fixed]\n\
-         \  --size      Chunk size in words                [default: 500]\n\
-         \  --overlap   Overlap in words (fixed/sentence)  [default: 50]\n\
-         \  --min-words Minimum words per chunk            [default: 20]\n\
-         \  --pretty    Pretty-print JSON\n\
+         \x20\x20--strategy  fixed|sentence|paragraph|semantic  [default: fixed]\n\
+         \x20\x20--size      Chunk size in words                [default: 500]\n\
+         \x20\x20--overlap   Overlap in words (fixed/sentence)  [default: 50]\n\
+         \x20\x20--min-words Minimum words per chunk            [default: 20]\n\
+         \x20\x20--pretty    Pretty-print JSON\n\
          \n\
          BM25 OPTIONS:\n\
-         \  --query     Search query string\n\
-         \  --pretty    Pretty-print JSON\n\
+         \x20\x20--query     Search query string\n\
+         \x20\x20--pretty    Pretty-print JSON\n\
          \n\
          RANK OPTIONS:\n\
-         \  --query           Search query\n\
-         \  --bm25-weight     BM25 score weight    [default: 0.4]\n\
-         \  --semantic-weight Semantic score weight [default: 0.6]\n\
-         \  --top-k           Results to return     [default: 5]\n\
-         \  --pretty          Pretty-print JSON"
+         \x20\x20--query           Search query\n\
+         \x20\x20--bm25-weight     BM25 score weight    [default: 0.4]\n\
+         \x20\x20--semantic-weight Semantic score weight [default: 0.6]\n\
+         \x20\x20--top-k           Results to return     [default: 5]\n\
+         \x20\x20--pretty          Pretty-print JSON"
     );
 }

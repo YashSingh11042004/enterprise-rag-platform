@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/YashSingh11042004/enterprise-rag-platform/discussions
+    about: Ask how to use the platform or discuss an idea before opening an issue.
+  - name: Security vulnerabilities
+    url: https://github.com/YashSingh11042004/enterprise-rag-platform/blob/main/CONTRIBUTING.md#reporting-security-issues
+    about: Do not open a public issue for security problems. See the reporting instructions in CONTRIBUTING.md.

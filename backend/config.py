@@ -1,4 +1,6 @@
 from functools import lru_cache
+from typing import Literal
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,7 +13,6 @@ class Settings(BaseSettings):
     # AI
     anthropic_api_key: str = ""
     rag_model: str = "claude-sonnet-4-6"
-    max_context_tokens: int = 8000
 
     # Embeddings
     embedding_model: str = "all-MiniLM-L6-v2"
@@ -27,7 +28,9 @@ class Settings(BaseSettings):
 
     # Retrieval
     top_k_results: int = 5
-    min_relevance_score: float = 0.0
+    retrieval_mode: Literal["vector", "hybrid"] = "vector"
+    hybrid_bm25_weight: float = 0.4
+    chunk_engine_bin: str = ""
 
     # Storage
     upload_dir: str = "uploads"

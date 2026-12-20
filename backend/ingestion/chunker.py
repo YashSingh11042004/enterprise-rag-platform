@@ -3,6 +3,9 @@ from typing import Any
 
 CHUNKING_STRATEGIES = ("fixed", "sentence", "paragraph")
 
+# Maximum word overlap between consecutive pieces of an oversized paragraph.
+OVERSIZED_OVERLAP = 50
+
 
 def chunk_fixed(
     pages: list[dict[str, Any]],
@@ -11,6 +14,12 @@ def chunk_fixed(
     min_words: int = 20,
 ) -> list[dict[str, Any]]:
     """Fixed-size word-count chunking with overlap."""
+    # The window advances by chunk_size - overlap; it must be positive or the loop never ends.
+    if chunk_size < 1 or overlap < 0 or overlap >= chunk_size:
+        raise ValueError(
+            f"overlap must be >= 0 and smaller than chunk_size "
+            f"(got overlap={overlap}, chunk_size={chunk_size})"
+        )
     chunks = []
     for page_data in pages:
         words = page_data["text"].split()
@@ -40,6 +49,12 @@ def chunk_sentence(
 ) -> list[dict[str, Any]]:
     """Sentence-boundary-aware chunking."""
     import re
+    # The window advances by sentences_per_chunk - overlap_sentences; it must be positive.
+    if sentences_per_chunk < 1 or overlap_sentences < 0 or overlap_sentences >= sentences_per_chunk:
+        raise ValueError(
+            f"overlap_sentences must be >= 0 and smaller than sentences_per_chunk "
+            f"(got overlap_sentences={overlap_sentences}, sentences_per_chunk={sentences_per_chunk})"
+        )
     chunks = []
     for page_data in pages:
         sentences = re.split(r"(?<=[.!?])\s+", page_data["text"].strip())
@@ -69,6 +84,10 @@ def chunk_paragraph(
     max_words: int = 600,
 ) -> list[dict[str, Any]]:
     """Paragraph-based chunking, splits oversized paragraphs."""
+    if max_words < 1:
+        raise ValueError(f"max_words must be at least 1, got {max_words}")
+    # The overlap must stay below max_words, or chunk_fixed never advances.
+    overlap = min(OVERSIZED_OVERLAP, max_words // 2)
     chunks = []
     for page_data in pages:
         paragraphs = [p.strip() for p in page_data["text"].split("\n\n") if p.strip()]
@@ -87,7 +106,7 @@ def chunk_paragraph(
             else:
                 # Split oversized paragraph with fixed chunking
                 sub_pages = [{"text": para, "page": page_data["page"], "source": page_data["source"]}]
-                chunks.extend(chunk_fixed(sub_pages, chunk_size=max_words, overlap=50, min_words=min_words))
+                chunks.extend(chunk_fixed(sub_pages, chunk_size=max_words, overlap=overlap, min_words=min_words))
     return chunks
 
 
