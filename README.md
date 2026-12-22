@@ -80,3 +80,18 @@ Please follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 [MIT](LICENSE)
+
+## Extended modules
+The following standalone, offline-testable packages extend the RAG pipeline. They are covered by tests in `tests/` and are not yet wired into the query path.
+
+| Package | Purpose |
+|---|---|
+| `backend/query` | Query normalization with typo correction (bounded Levenshtein), intent rules, compound-question decomposition, query expansion, reciprocal rank fusion |
+| `backend/context` | Token-budgeted context packing with MMR diversity, citation index, near-duplicate removal, merge and budgets |
+| `backend/grounding` | Claim-level lexical groundedness, citation validation, numeric checks, guardrails with insufficient-context fallback |
+| `backend/cache` | Thread-safe LRU with TTL and a semantic answer cache with tag invalidation |
+| `backend/ingest_ext` | Simhash near-duplicate detection, incremental ingestion manifest, language detection, metadata heuristics |
+| `backend/retrieval_metrics` | nDCG, MRR, recall@k and friends, paired bootstrap run comparison, Markdown reports |
+| `backend/feedback` | SQLite answer-feedback store, satisfaction analytics, query log with nearest-rank latency percentiles |
+
+Run them with: `python -m pytest -q tests/test_query_ext.py tests/test_context_ext.py tests/test_grounding.py tests/test_cache_ext.py tests/test_ingest_ext.py tests/test_retrieval_metrics.py tests/test_feedback.py`
