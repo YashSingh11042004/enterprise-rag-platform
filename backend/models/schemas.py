@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from config import get_settings
 
@@ -15,6 +15,7 @@ class QueryRequest(BaseModel):
     question: str
     top_k: int = Field(default_factory=lambda: get_settings().top_k_results)
     collection: str = Field(default_factory=lambda: get_settings().default_collection)
+    template: Literal["default", "analyst", "legal", "technical"] = "default"
 
 
 class SourceChunk(BaseModel):

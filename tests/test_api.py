@@ -11,6 +11,7 @@ os.environ.setdefault("CHROMA_DIR", "/tmp/test_chroma_rag")
 
 
 from main import app
+import main
 
 
 @pytest.fixture(scope="module")
@@ -39,6 +40,28 @@ def test_ingest_wrong_type(client):
         files={"file": ("test.txt", io.BytesIO(b"hello"), "text/plain")},
     )
     assert r.status_code == 400
+
+
+@pytest.mark.parametrize("payload,expected", [({}, "default"), ({"template": "legal"}, "legal")])
+def test_query_passes_selected_template(client, monkeypatch, payload, expected):
+    monkeypatch.setitem(app.dependency_overrides, main.get_db, lambda: None)
+    monkeypatch.setattr(main, "embed_query", lambda query: [0.1])
+    monkeypatch.setattr(main, "query_collection", lambda *a, **kw: [{"text": "text", "source": "doc", "score": 0.9}])
+    calls = []
+    def fake_rag(question, chunks, template, rerank):
+        calls.append(template)
+        return {"answer": "ok", "chunks": chunks, "model_used": "test", "processing_time_ms": 0}
+    monkeypatch.setattr(main, "run_rag", fake_rag)
+    monkeypatch.setattr(main, "save_query", lambda *a, **kw: None)
+    response = client.post("/query", json={"question": "question", **payload})
+    assert response.status_code == 200
+    assert calls == [expected]
+
+
+def test_query_rejects_unknown_template(client, monkeypatch):
+    monkeypatch.setitem(app.dependency_overrides, main.get_db, lambda: None)
+    response = client.post("/query", json={"question": "question", "template": "missing"})
+    assert response.status_code == 422
 
 
 def test_query_empty_question(client):

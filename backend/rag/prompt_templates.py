@@ -44,4 +44,7 @@ def build_user_prompt(question: str, context: str, language: str = "en") -> str:
 
 
 def get_system_prompt(template: str = "default") -> str:
-    return TEMPLATES.get(template, SYSTEM_DEFAULT)
+    try:
+        return TEMPLATES[template]
+    except KeyError as exc:
+        raise ValueError(f"Unknown prompt template: {template}") from exc
