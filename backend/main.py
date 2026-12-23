@@ -28,7 +28,7 @@ from database.crud import (
 )
 from database.session import get_db, init_db
 from embeddings.embedder import embed_query, embed_texts
-from ingestion.chunker import chunk_text
+from ingestion.chunker import CHUNKING_STRATEGIES, chunk_text
 from ingestion.document_loader import load_pdf
 from ingestion.pipeline import run_ingestion_pipeline
 from middleware.logging_middleware import LoggingMiddleware
@@ -94,7 +94,7 @@ def health(db: Session = Depends(get_db)):
             "reranking": True,
             "query_history": True,
             "multi_collection": True,
-            "chunking_strategies": ["fixed", "sentence", "paragraph"],
+            "chunking_strategies": CHUNKING_STRATEGIES,
         },
         "usage": stats,
     }
@@ -111,9 +111,14 @@ def stats(db: Session = Depends(get_db)):
 async def ingest_document(
     file: UploadFile = File(...),
     collection: str = Query("default"),
-    chunking_strategy: str = Query("fixed"),
+    chunking_strategy: str = Query("fixed", description="One of: " + ", ".join(CHUNKING_STRATEGIES)),
     db: Session = Depends(get_db),
 ):
+    if chunking_strategy not in CHUNKING_STRATEGIES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unknown chunking strategy {chunking_strategy!r}; choose from: {', '.join(CHUNKING_STRATEGIES)}",
+        )
     if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are supported")
     content = await file.read()

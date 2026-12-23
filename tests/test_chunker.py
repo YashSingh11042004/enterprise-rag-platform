@@ -39,6 +39,11 @@ def test_sentence_chunking_returns_chunks():
     assert len(chunks) >= 3
 
 
+def test_unknown_strategy_is_rejected():
+    with pytest.raises(ValueError, match="bogus"):
+        chunk_text(pages(100), strategy="bogus", min_words=1)
+
+
 def para_pages(*paragraphs):
     return [{**PAGE, "text": "\n\n".join(paragraphs)}]
 
